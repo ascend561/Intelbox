@@ -20,17 +20,15 @@ android {
 }
 chaquopy {
     defaultConfig {
-        version = "3.11"
+        version = "3.10"
         pip {
             install("sherlock-project")
             install("holehe")
-            install("ignorant")          // Intelbox addition: phone-number sibling of holehe (same author)
-            install("phonenumbers")      // Intelbox addition: offline phone analysis (pure Python)
-            // GHunt's imagehash needs numpy/scipy/PyWavelets/Pillow, which are native wheels. Chaquopy's index ships them;
-            // listing them first makes pip take Chaquopy's builds instead of trying (and failing) to compile sdists.
-            install("numpy")
-            install("scipy")
-            install("pywavelets")
+            install("ignorant")
+            install("phonenumbers")
+            install("numpy==1.26.2")
+            install("scipy==1.8.1")
+            install("pywavelets==1.1.1")
             install("pillow")
             install("ghunt")
             install("crosslinked")
