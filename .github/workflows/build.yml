@@ -16,7 +16,8 @@ jobs:
         with: { python-version: "3.10" }
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: "aarch64-linux-android,x86_64-linux-android" }
-      # Both native builds are best-effort: if one fails the APK still builds and that tool falls back / reports itself unbundled.
+      - name: Make scripts executable
+        run: chmod +x tools/build-findomain.sh
       - name: Build original Findomain (Rust) for Android
         continue-on-error: true
         run: ./tools/build-findomain.sh
