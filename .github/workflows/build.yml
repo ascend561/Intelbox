@@ -18,12 +18,16 @@ jobs:
         with: { targets: "aarch64-linux-android,x86_64-linux-android" }
       - name: Make scripts executable
         run: chmod +x tools/build-findomain.sh
-      - name: Fix line endings and make scripts executable
+      - name: Fix scripts and line endings
         run: |
-          sudo apt-get update && sudo apt-get install -y dos2unix
-          dos2unix tools/build-findomain.sh tools/build-dce.sh || true
+          sudo apt-get update -qq
+          sudo apt-get install -y dos2unix
+          dos2unix tools/build-findomain.sh tools/build-dce.sh
           chmod +x tools/*.sh
-          head -n 10 tools/build-findomain.sh   # so you can see what is actually on disk
+          echo "=== First 15 lines of build-findomain.sh ==="
+          head -n 15 tools/build-findomain.sh
+          echo "=== file type ==="
+          file tools/build-findomain.sh
       - name: Build original Findomain (Rust) for Android
         continue-on-error: true
         run: ./tools/build-findomain.sh
