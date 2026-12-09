@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Builds the ORIGINAL Rust Findomain (github.com/Findomain/Findomain) for Android and bundles it as libfindomain.so.
-# Needs: rustup, cargo-ndk, Android NDK, make, perl.
-# ABIs: arm64-v8a always; x86_64 too if FINDOMAIN_X86_64=1 (emulators).
+# Builds the ORIGINAL Rust Findomain for Android and bundles it as libfindomain.so
 set -euo pipefail
 ROOT="\( (cd " \)(dirname "$0")/.." && pwd)"
 trap 'echo "::warning::Findomain build failed - the APK will still build; the Findomain tab will say it is not bundled."' ERR
@@ -22,7 +20,6 @@ git clone --depth 1 https://github.com/Findomain/Findomain.git /tmp/findomain
 HOST=$(uname -s | tr 'A-Z' 'a-z')
 [ "$HOST" = darwin ] && TAG=darwin-x86_64 || TAG=linux-x86_64
 export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$TAG/bin:$PATH"
-
 cd /tmp/findomain
 
 for i in "${!ABIS[@]}"; do
@@ -34,5 +31,4 @@ for i in "${!ABIS[@]}"; do
   cp "target/$tgt/release/findomain" "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so"
   llvm-strip "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so" 2>/dev/null || true
 done
-
 echo "libfindomain.so bundled for: ${ABIS[*]}"
