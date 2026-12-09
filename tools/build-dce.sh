@@ -42,7 +42,7 @@ git checkout --quiet "$REF"
 EXTRA=(); [ "$FORCE" = 1 ] && EXTRA+=(-p:TargetFramework=net8.0 -p:TargetFrameworks=net8.0)
 dotnet publish DiscordChatExporter.Cli -c Release -r linux-bionic-arm64 --self-contained true "${EXTRA[@]}" \
   -p:PublishSingleFile=false -p:PublishTrimmed=false -p:PublishAot=false -p:DebugType=None -p:DebugSymbols=false \
-  -p:InvariantGlobalization=true -p:UseAppHost=false -o /tmp/dce-out
+  -p:InvariantGlobalization=true -p:UseAppHost=true -o /tmp/dce-out
 [ -f /tmp/dce-out/DiscordChatExporter.Cli.dll ] || { echo "publish produced no DiscordChatExporter.Cli.dll"; exit 1; }
 [ -f /tmp/dce-out/libhostfxr.so ] && [ -f /tmp/dce-out/libcoreclr.so ] || { echo "self-contained runtime files missing"; exit 1; }
 RT=$(grep -ho 'Microsoft.NETCore.App[^"]*[0-9]\+\.[0-9]\+\.[0-9]\+' /tmp/dce-out/*.deps.json | head -1 || true)
