@@ -22,14 +22,12 @@ chaquopy {
     defaultConfig {
         version = "3.10"
         pip {
-            // Native packages with Android wheels
             install("numpy==1.26.2")
             install("scipy==1.8.1")
             install("pywavelets==1.1.1")
             install("pillow")
-            install("pandas==2.1.3")   // highest version with an Android wheel
+            install("pandas==2.1.3")
 
-            // Pure-Python deps needed by sherlock-project
             install("certifi")
             install("colorama")
             install("PySocks")
@@ -39,11 +37,9 @@ chaquopy {
             install("openpyxl")
             install("tomli")
 
-            // Install sherlock without letting it pull a newer pandas
             options("--no-deps")
             install("sherlock-project")
 
-            // Other packages
             install("holehe")
             install("ignorant")
             install("phonenumbers")
