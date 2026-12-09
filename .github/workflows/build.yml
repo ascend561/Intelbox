@@ -27,6 +27,8 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
+      - name: Make scripts executable
+        run: chmod +x tools/*.sh
       - name: Build original DiscordChatExporter (C#) + launcher for Android arm64
         continue-on-error: true
         run: ./tools/build-dce.sh
