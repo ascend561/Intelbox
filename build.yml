@@ -1,0 +1,80 @@
+name: Build Intelbox APK
+on:
+  workflow_dispatch:
+    inputs:
+      dce_ref: { description: "DiscordChatExporter tag/branch for the embedded C# build (blank = newest release that targets net8.0)", required: false, default: "" }
+      dce_force_net8: { description: "Force-retarget dce_ref to net8.0 (.NET 9+ crashes on Android)", required: false, default: "0" }
+  push:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-linux-android,x86_64-linux-android" }
+
+      - name: Build original Findomain (Rust) for Android
+        continue-on-error: true
+        env: { FINDOMAIN_X86_64: "1" }
+        run: |
+          cat > /tmp/build-findomain.sh << 'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+trap 'echo "::warning::Findomain build failed – APK will still build without it."' ERR
+
+export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_ROOT:-}}}"
+[[ -d "${ANDROID_NDK_HOME:-}" ]] || { echo "ANDROID_NDK_HOME not set"; exit 1; }
+
+ABIS=(arm64-v8a)
+TARGETS=(aarch64-linux-android)
+if [[ "${FINDOMAIN_X86_64:-0}" == 1 ]]; then
+  ABIS+=(x86_64)
+  TARGETS+=(x86_64-linux-android)
+fi
+
+for t in "${TARGETS[@]}"; do rustup target add "$t"; done
+command -v cargo-ndk >/dev/null || cargo install cargo-ndk --locked
+
+rm -rf /tmp/findomain
+git clone --depth 1 https://github.com/Findomain/Findomain.git /tmp/findomain
+
+HOST=$(uname -s | tr '[:upper:]' '[:lower:]')
+TAG=$([ "$HOST" = darwin ] && echo darwin-x86_64 || echo linux-x86_64)
+export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$TAG/bin:$PATH"
+cd /tmp/findomain
+
+for i in "${!ABIS[@]}"; do
+  abi="${ABIS[$i]}"
+  target="${TARGETS[$i]}"
+  echo "Building for $abi..."
+  cargo ndk -t "$abi" --platform 26 build --release \
+    || OPENSSL_STATIC=1 OPENSSL_NO_VENDOR=0 \
+       cargo ndk -t "$abi" --platform 26 build --release --features openssl-vendored
+  mkdir -p "$ROOT/app/src/main/jniLibs/$abi"
+  cp "target/$target/release/findomain" "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so"
+  llvm-strip "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so" 2>/dev/null || true
+done
+echo "Done: ${ABIS[*]}"
+EOF
+          chmod +x /tmp/build-findomain.sh
+          (cd "$GITHUB_WORKSPACE" && /tmp/build-findomain.sh)
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Make scripts executable
+        run: chmod +x tools/*.sh
+      - name: Build original DiscordChatExporter (C#) + launcher for Android arm64
+        continue-on-error: true
+        run: ./tools/build-dce.sh
+        env: { DCE_REF: "${{ inputs.dce_ref }}", DCE_FORCE_NET8: "${{ inputs.dce_force_net8 || '0' }}" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      - run: gradle :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: Intelbox-debug-apk, path: app/build/outputs/apk/debug/*.apk }
