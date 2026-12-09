@@ -30,9 +30,7 @@ jobs:
         env: { FINDOMAIN_X86_64: "1" }
       - uses: actions/setup-dotnet@v4          # 8 = runtime that works on linux-bionic; 10 = SDK for DCE releases/global.json that need it
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: '8.0.x'
       - name: Make scripts executable
         run: chmod +x tools/*.sh
       - name: Build original DiscordChatExporter (C#) + launcher for Android arm64
