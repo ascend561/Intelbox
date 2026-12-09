@@ -1,34 +1,51 @@
 #!/usr/bin/env bash
-# Builds the ORIGINAL Rust Findomain for Android and bundles it as libfindomain.so
 set -euo pipefail
+
 ROOT="\( (cd " \)(dirname "$0")/.." && pwd)"
-trap 'echo "::warning::Findomain build failed - the APK will still build; the Findomain tab will say it is not bundled."' ERR
+trap 'echo "::warning::Findomain build failed – APK will still build without it."' ERR
 
+# NDK
 export ANDROID_NDK_HOME="\( {ANDROID_NDK_HOME:- \){ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_ROOT:-}}}"
-[ -d "${ANDROID_NDK_HOME:-}" ] || { echo "ANDROID_NDK_HOME is not set / not a directory"; exit 1; }
+[[ -d "${ANDROID_NDK_HOME:-}" ]] || { echo "ANDROID_NDK_HOME not set"; exit 1; }
 
-TARGETS=(aarch64-linux-android)
+# Targets
 ABIS=(arm64-v8a)
-[ "${FINDOMAIN_X86_64:-0}" = 1 ] && { TARGETS+=(x86_64-linux-android); ABIS+=(x86_64); }
+TARGETS=(aarch64-linux-android)
+if [[ "${FINDOMAIN_X86_64:-0}" == 1 ]]; then
+  ABIS+=(x86_64)
+  TARGETS+=(x86_64-linux-android)
+fi
 
-for t in "${TARGETS[@]}"; do rustup target add "$t"; done
+for t in "${TARGETS[@]}"; do
+  rustup target add "$t"
+done
+
 command -v cargo-ndk >/dev/null || cargo install cargo-ndk --locked
 
+# Clone
 rm -rf /tmp/findomain
 git clone --depth 1 https://github.com/Findomain/Findomain.git /tmp/findomain
 
-HOST=$(uname -s | tr 'A-Z' 'a-z')
-[ "$HOST" = darwin ] && TAG=darwin-x86_64 || TAG=linux-x86_64
+# NDK toolchain on PATH
+HOST=$(uname -s | tr '[:upper:]' '[:lower:]')
+TAG=$([ "$HOST" = darwin ] && echo darwin-x86_64 || echo linux-x86_64)
 export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$TAG/bin:$PATH"
+
 cd /tmp/findomain
 
+# Build each ABI
 for i in "${!ABIS[@]}"; do
   abi="${ABIS[$i]}"
-  tgt="${TARGETS[$i]}"
+  target="${TARGETS[$i]}"
+
+  echo "Building for $abi..."
   cargo ndk -t "$abi" --platform 26 build --release \
-    || OPENSSL_STATIC=1 OPENSSL_NO_VENDOR=0 cargo ndk -t "$abi" --platform 26 build --release --features openssl-vendored
+    || OPENSSL_STATIC=1 OPENSSL_NO_VENDOR=0 \
+       cargo ndk -t "$abi" --platform 26 build --release --features openssl-vendored
+
   mkdir -p "$ROOT/app/src/main/jniLibs/$abi"
-  cp "target/$tgt/release/findomain" "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so"
+  cp "target/$target/release/findomain" "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so"
   llvm-strip "$ROOT/app/src/main/jniLibs/$abi/libfindomain.so" 2>/dev/null || true
 done
-echo "libfindomain.so bundled for: ${ABIS[*]}"
+
+echo "Done: ${ABIS[*]}"
