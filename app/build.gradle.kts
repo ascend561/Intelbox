@@ -44,7 +44,7 @@ chaquopy {
         pip {
             options("--prefer-binary")
             if (want("sherlock")) {
-                install("pandas==1.5.3")
+                install("pandas==1.5.0")
                 install("requests")
                 install("requests-futures")
                 install("PySocks")
