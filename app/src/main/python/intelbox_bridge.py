@@ -1,5 +1,21 @@
 import builtins, contextlib, getpass, io, logging, os, sys
+import importlib
 
+
+def _use_stdlib_argparse():
+    import argparse
+    if hasattr(argparse, "MetavarTypeHelpFormatter"):
+        return
+    saved = sys.path[:]
+    sys.path[:] = [p for p in saved if "requirements" not in p]
+    del sys.modules["argparse"]
+    try:
+        importlib.import_module("argparse")
+    finally:
+        sys.path[:] = saved
+
+
+_use_stdlib_argparse()
 
 class _W(io.TextIOBase):
     def __init__(self, emit):
