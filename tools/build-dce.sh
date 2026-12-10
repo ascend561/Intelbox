@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds DiscordChatExporter for Android as a best-effort optional component.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 trap 'echo "::warning::DiscordChatExporter (C#) build failed - the app will use the Kotlin exporter instead."' ERR
 
 export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_ROOT:-}}}"

@@ -16,8 +16,7 @@ rm -rf /tmp/findomain
 git clone --depth 1 https://github.com/Findomain/Findomain.git /tmp/findomain
 cd /tmp/findomain
 
-# cargo-ndk 4.1.2 expects the API-level argument to use one of its supported parser values.
-# Passing it explicitly is less reliable here than letting cargo-ndk use the NDK default.
+# Let cargo-ndk use the NDK default API level instead of the unsupported explicit package value.
 build_one() {
   local abi="$1"
   cargo ndk -t "$abi" build --release && return 0
