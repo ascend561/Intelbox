@@ -1,5 +1,4 @@
 name: Build Intelbox APK
-<<<<<<< HEAD
 
 on:
   workflow_dispatch:
