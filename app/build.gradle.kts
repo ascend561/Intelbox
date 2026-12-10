@@ -66,6 +66,7 @@ chaquopy {
                 install("pywavelets")
                 install("pillow")
                 install("ghunt")
+                install("h2")
             }
         }
     }
