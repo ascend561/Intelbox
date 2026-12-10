@@ -61,10 +61,11 @@ chaquopy {
             }
             if (want("crosslinked")) install("crosslinked")
             if (want("ghunt")) {
-                install("numpy")
-                install("scipy==1.8.1")
+                install("numpy<1.25")
+                install("httpx>=0.27.2,<0.28")
+                install("python-dateutil>=2.9.0.post0,<3.0")
                 install("pywavelets")
-                install("pillow")
+                install("pillow==11.0.0")
                 install("ghunt")
                 install("h2")
             }
