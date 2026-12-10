@@ -2,7 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Intelbox" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+<<<<<<< HEAD
         android:theme="@style/Theme.Intelbox" android:allowBackup="true">
+=======
+<<<<<<< HEAD
+        android:theme="@style/Theme.Intelbox" android:allowBackup="true">
+=======
+        android:theme="@style/Theme.Intelbox" android:allowBackup="true" android:extractNativeLibs="true">
+>>>>>>> branch 'master' of https://github.com/ascend561/Intelbox.git
+>>>>>>> branch 'master' of https://github.com/ascend561/Intelbox.git
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
