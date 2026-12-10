@@ -77,15 +77,7 @@ object DiscordExporter {
     }
 
     private fun arr(s: String?) = s?.let { JSONArray(it) }
-<<<<<<< HEAD
     private inline fun JSONArray.forEachObj(f: (JSONObject) -> Unit) { for (i in 0 until length()) f(getJSONObject(i)) }
-=======
-<<<<<<< HEAD
-    private inline fun JSONArray.forEachObj(f: (JSONObject) -> Unit) { for (i in 0 until length()) f(getJSONObject(i)) }
-=======
-    private fun JSONArray.forEachObj(f: (JSONObject) -> Unit) { for (i in 0 until length()) f(getJSONObject(i)) }
->>>>>>> branch 'master' of https://github.com/ascend561/Intelbox.git
->>>>>>> branch 'master' of https://github.com/ascend561/Intelbox.git
     private suspend fun dms(auth: String, emit: Emit): List<JSONObject> =
         arr(get("/users/@me/channels", auth, emit))?.let { a -> List(a.length()) { a.getJSONObject(it) } } ?: emptyList()
     private fun dmName(c: JSONObject) = c.optString("name").ifEmpty {
