@@ -83,7 +83,7 @@ jobs:
         id: apk
         run: |
           ABIS="${{ inputs.abis || 'arm64-v8a' }}"
-          for skip in "" "ghunt" "ghunt,crosslinked,ignorant,holehe" "all"; do
+            for skip in "" "ghunt"; do
             echo "::group::assembleDebug  abis=$ABIS  skip=[$skip]"
             if gradle :app:assembleDebug -Pabis="$ABIS" -Pskip="$skip" --stacktrace; then
               echo "::endgroup::"; echo "skip=$skip" >> "$GITHUB_OUTPUT"; ok=1; break
