@@ -47,11 +47,7 @@ EXTRA=()
 dotnet publish DiscordChatExporter.Cli -c Release -r linux-bionic-arm64 --self-contained true "${EXTRA[@]}" \
   -p:PublishSingleFile=false -p:PublishTrimmed=false -p:PublishAot=false \
   -p:DebugType=None -p:DebugSymbols=false -p:InvariantGlobalization=true \
-<<<<<<< HEAD
   -p:UseAppHost=true -p:RuntimeIdentifier=linux-bionic-arm64 -o /tmp/dce-out
-=======
-  -p:UseAppHost=false -p:RuntimeIdentifier=linux-bionic-arm64 -o /tmp/dce-out
->>>>>>> branch 'master' of https://github.com/ascend561/Intelbox.git
 
 [ -f /tmp/dce-out/DiscordChatExporter.Cli.dll ] || { echo "publish produced no DiscordChatExporter.Cli.dll"; exit 1; }
 [ -f /tmp/dce-out/libhostfxr.so ] && [ -f /tmp/dce-out/libcoreclr.so ] || { echo "self-contained runtime files missing"; exit 1; }
