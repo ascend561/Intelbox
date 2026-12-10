@@ -42,7 +42,18 @@ chaquopy {
     defaultConfig {
         version = "3.11"
         pip {
-            if (want("sherlock")) install("sherlock-project")
+            options("--prefer-binary")
+            if (want("sherlock")) {
+                install("pandas==1.5.3")
+                install("requests")
+                install("requests-futures")
+                install("PySocks")
+                install("stem")
+                install("certifi")
+                install("colorama")
+                install("tomli")
+                install("openpyxl")
+            }
             if (want("holehe")) install("holehe")
             if (want("ignorant")) {
                 install("ignorant")
@@ -51,7 +62,7 @@ chaquopy {
             if (want("crosslinked")) install("crosslinked")
             if (want("ghunt")) {
                 install("numpy")
-                install("scipy")
+                install("scipy==1.8.1")
                 install("pywavelets")
                 install("pillow")
                 install("ghunt")
