@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Intelbox
 Material 3 Expressive Android app bundling OSINT tools.
 
@@ -53,3 +54,6 @@ Remaining risks: arm64 only; TLS depends on the bundled OpenSSL 1.1.1 and Androi
 
 Token: user or bot token auto-detected. **User tokens violate Discord's ToS** and can get the account banned; the app supports them
 anyway and prints a notice when it detects one (Kotlin engine). Remembered tokens are AES-GCM encrypted via Android Keystore.
+=======
+WIP
+>>>>>>> branch 'master' of https://github.com/ascend561/Intelbox.git
